@@ -108,6 +108,13 @@ export default function Products() {
           return
         }
       }
+      // Same name already in this shop? Spaces and capitals are ignored, so
+      // "Basmati Rice 5kg" and "basmati  rice 5KG" count as the same product.
+      const nameTwin = sameName(products, form.name, exceptId)
+      if (nameTwin) {
+        toast.error(t('A product named "{name}" already exists.', { name: nameTwin.name }))
+        return
+      }
       if (clash) {
         toast.error(sku && (clash.sku || '').trim().toLowerCase() === sku
           ? t('SKU "{sku}" is already used by "{name}".', { sku: clash.sku, name: clash.name })
@@ -297,6 +304,13 @@ export default function Products() {
           <form id="product-form" onSubmit={save}>
             <Field label={t('Product name')} required>
               <input value={form.name} onChange={set('name')} autoFocus required placeholder={t('e.g. Basmati Rice 5kg')} />
+              {sameName(products, form.name, editing === 'new' ? undefined : editing.id) && (
+                <div className="hint" style={{ color: '#b91c1c' }}>
+                  {t('A product named "{name}" already exists.', {
+                    name: sameName(products, form.name, editing === 'new' ? undefined : editing.id).name,
+                  })}
+                </div>
+              )}
             </Field>
 
             <div className="row">
@@ -453,4 +467,14 @@ function CostBreakdown({ product, currency }) {
       {costGroups(product).map((g) => `${formatQty(g.qty, product.unit || 'pcs')} @ ${money(g.cost, currency)}`).join(' · ')}
     </div>
   )
+}
+
+/** Product names compared without case or extra spaces. */
+const nameKey = (v) => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase()
+
+/** Another product in this shop with the same name, or undefined. */
+function sameName(products, name, exceptId) {
+  const key = nameKey(name)
+  if (!key) return undefined
+  return products.find((p) => p.id !== exceptId && nameKey(p.name) === key)
 }

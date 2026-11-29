@@ -95,4 +95,5 @@ export default {
     'මෙම කාණ්ඩයේ භාණ්ඩ {n}ක් ඇත. ඒවා මකා දමනු නොලැබේ — ඒවාට කාණ්ඩයක් නොමැතිව පවතිනු ඇත. ඉදිරියට යන්නද?',
   'No products are in this category.': 'මෙම කාණ්ඩයේ භාණ්ඩ නැත.',
   'Delete category': 'කාණ්ඩය මකන්න',
+  'A product named "{name}" already exists.': '"{name}" නමින් භාණ්ඩයක් දැනටමත් ඇත.',
 }
